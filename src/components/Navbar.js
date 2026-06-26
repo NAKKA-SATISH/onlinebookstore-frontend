@@ -1,39 +1,74 @@
 import React from "react";
-import { Link } from "react-router-dom";
+
+import {
+Link,
+useNavigate
+}
+from "react-router-dom";
+
+import "./Navbar.css";
 
 function Navbar(){
 
+const navigate=
+useNavigate();
+
 return(
 
-<nav className="navbar navbar-dark bg-dark navbar-expand-lg">
+<nav className="navbar">
 
-<div className="container">
+<div
+className="logo"
+onClick={()=>
+navigate("/home")
+}
+>
 
-<Link className="navbar-brand" to="/">
-Book Store
-</Link>
-
-<div>
-
-<Link className="btn btn-outline-light me-2" to="/">
-Books
-</Link>
-
-<Link className="btn btn-success me-2" to="/add">
-Add Book
-</Link>
-
-<Link className="btn btn-warning" to="/cart">
-Cart
-</Link>
+BookNest
 
 </div>
+
+<div
+className="menu"
+>
+
+<Link to="/home">
+
+Home
+
+</Link>
+
+<Link
+to="/books"
+>
+
+Books
+
+</Link>
+
+<Link to="/cart">
+
+Cart
+
+</Link>
+
+<Link to="/orders">
+
+Orders
+
+</Link>
+
+<Link to="/profile">
+
+👤 Profile
+
+</Link>
 
 </div>
 
 </nav>
 
-)
+);
 
 }
 

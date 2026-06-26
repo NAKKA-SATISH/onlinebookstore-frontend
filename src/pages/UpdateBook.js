@@ -1,80 +1,303 @@
-import React,{useEffect,useState} from "react";
-import {getBooks,updateBook} from "../services/bookService";
-import {useParams,Link} from "react-router-dom";
+import React,{useEffect,useState}
+from "react";
+
+import {
+getBooks,
+updateBook
+}
+from "../services/bookService";
+
+import {
+useNavigate
+}
+from "react-router-dom";
 
 function UpdateBook(){
 
-const {id}=useParams();
+const [books,setBooks]=
+useState([]);
 
-const [book,setBook]=useState({
+const [selectedId,setSelectedId]=
+useState("");
+
+const [book,setBook]=
+useState({
+
 title:"",
 author:"",
-price:""
+price:"",
+image:""
+
 });
+
+const navigate=
+useNavigate();
 
 useEffect(()=>{
 
-getBooks().then(res=>{
-const b=res.data.find(x=>x.id==id);
-setBook(b);
+loadBooks();
+
+},[]);
+
+const loadBooks=()=>{
+
+getBooks()
+
+.then((res)=>{
+
+setBooks(
+res.data
+);
+
 });
 
-},[id]);
+};
+
+const selectBook=(id)=>{
+
+setSelectedId(id);
+
+const selected=
+
+books.find(
+b=>
+b.id==
+id
+);
+
+if(selected){
+
+setBook(
+selected
+);
+
+}
+
+};
 
 const change=(e)=>{
-setBook({...book,[e.target.name]:e.target.value});
+
+setBook({
+
+...book,
+
+[e.target.name]:
+e.target.value
+
+});
+
+};
+
+const save=()=>{
+
+if(!selectedId){
+
+return;
+
 }
 
-const submit=()=>{
-updateBook(id,book);
-}
+updateBook(
+selectedId,
+book
+)
+
+.then(()=>{
+
+navigate(
+"/admin"
+);
+
+})
+
+.catch((err)=>{
+
+console.log(err);
+
+});
+
+};
 
 return(
 
 <div className="container mt-5">
 
-<Link className="btn btn-secondary mb-3" to="/">
-Home
-</Link>
+<div
+className=
+"d-flex justify-content-between"
+>
 
-<div className="card p-4 shadow">
+<h1>
 
-<h3>Update Book</h3>
+Update Book
 
-<input
-className="form-control mb-3"
-name="title"
-value={book.title}
-onChange={change}
-/>
-
-<input
-className="form-control mb-3"
-name="author"
-value={book.author}
-onChange={change}
-/>
-
-<input
-className="form-control mb-3"
-name="price"
-value={book.price}
-onChange={change}
-/>
+</h1>
 
 <button
-className="btn btn-primary"
-onClick={submit}
->
-Update Book
-</button>
 
-</div>
+className=
+"btn btn-dark"
 
-</div>
+onClick=
+{()=>
 
+navigate(
+"/admin"
 )
 
 }
 
-export default UpdateBook
+>
+
+🏠 Home
+
+</button>
+
+</div>
+
+<br/>
+
+<select
+
+className=
+"form-control"
+
+onChange=
+{(e)=>
+
+selectBook(
+e.target.value
+)
+
+}
+
+>
+
+<option>
+
+Select Book
+
+</option>
+
+{
+
+books.map((b)=>(
+
+<option
+
+key={b.id}
+
+value={b.id}
+
+>
+
+{b.title}
+
+</option>
+
+))
+
+}
+
+</select>
+
+<br/>
+
+<input
+
+className=
+"form-control mb-3"
+
+name="title"
+
+value={book.title}
+
+placeholder="Title"
+
+onChange={change}
+
+/>
+
+<input
+
+className=
+"form-control mb-3"
+
+name="author"
+
+value={book.author}
+
+placeholder="Author"
+
+onChange={change}
+
+/>
+
+<input
+
+className=
+"form-control mb-3"
+
+name="price"
+
+value={book.price}
+
+placeholder="Price"
+
+onChange={change}
+
+/>
+
+<input
+
+className=
+"form-control mb-3"
+
+name="image"
+
+value={book.image}
+
+placeholder="Image URL"
+
+onChange={change}
+
+/>
+
+{
+
+book.image &&
+
+<img
+
+src={book.image}
+
+alt="preview"
+
+height="250"
+
+/>
+
+}
+
+<br/><br/>
+
+<button
+
+className=
+"btn btn-warning"
+
+onClick=
+{save}
+
+>
+
+Update Book
+
+</button>
+
+</div>
+
+);
+
+}
+
+export default UpdateBook;

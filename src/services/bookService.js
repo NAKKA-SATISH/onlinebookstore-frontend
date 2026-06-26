@@ -1,11 +1,28 @@
 import axios from "axios";
 
-const API = "http://localhost:8080/books";
+const URL =
+"http://localhost:8080/books";
 
-export const getBooks = () => axios.get(API);
+export const getBooks =
+()=>
+axios.get(URL);
 
-export const addBook = (book) => axios.post(API, book);
+export const addBook =
+(book)=>
+axios.post(
+URL,
+book
+);
 
-export const deleteBook = (id) => axios.delete(API + "/" + id);
+export const updateBook=
+(id,book)=>
+axios.put(
+`http://localhost:8080/books/${id}`,
+book
+);
 
-export const updateBook = (id, book) => axios.put(API + "/" + id, book);
+export const deleteBook =
+(id)=>
+axios.delete(
+`${URL}/${id}`
+);

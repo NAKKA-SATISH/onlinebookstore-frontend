@@ -1,95 +1,206 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+
+import { useNavigate } from "react-router-dom";
+
+import Navbar from "../components/Navbar";
 
 function Cart() {
 
-const [cart,setCart] = useState([]);
+    const navigate = useNavigate();
 
-useEffect(()=>{
+    const user =
+        localStorage.getItem("currentUser");
 
-const data = JSON.parse(localStorage.getItem("cart")) || [];
+    const [cart, setCart] =
+        useState(
 
-setCart(data);
+            JSON.parse(
 
-},[]);
+                localStorage.getItem(
+                    `cart_${user}`
+                )
 
+            ) || []
 
-const removeItem = (index)=>{
+        );
 
-const updatedCart = [...cart];
+    const removeBook = (index) => {
 
-updatedCart.splice(index,1);
+        const updated =
+            [...cart];
 
-setCart(updatedCart);
+        updated.splice(
+            index,
+            1
+        );
 
-localStorage.setItem("cart",JSON.stringify(updatedCart));
+        setCart(updated);
 
-}
+        localStorage.setItem(
 
+            `cart_${user}`,
 
-const totalPrice = cart.reduce((sum,item)=>sum+item.price,0);
+            JSON.stringify(
+                updated
+            )
 
+        );
 
-return(
+    };
 
-<div className="container mt-4">
+    const total =
 
-<h2>Your Cart</h2>
+        cart.reduce(
 
-{cart.length === 0 ? (
+            (sum, book) =>
 
-<h4>Cart is Empty</h4>
+                sum +
+                book.price,
 
-):( 
+            0
 
-<table className="table table-bordered">
+        );
 
-<thead>
+    return (
 
-<tr>
-<th>Title</th>
-<th>Author</th>
-<th>Price</th>
-<th>Action</th>
-</tr>
+        <>
 
-</thead>
+            <Navbar />
 
-<tbody>
+            <div className="container mt-5">
 
-{cart.map((item,index)=>(
+                <h1>
 
-<tr key={index}>
+                    🛒 My Cart
 
-<td>{item.title}</td>
-<td>{item.author}</td>
-<td>{item.price}</td>
+                </h1>
 
-<td>
+                <br />
 
-<button
-className="btn btn-danger"
-onClick={()=>removeItem(index)}
->
-Remove
-</button>
+                {
 
-</td>
+                    cart.length === 0
 
-</tr>
+                    ?
 
-))}
+                    <h3>
 
-</tbody>
+                        Cart Is Empty
 
-</table>
+                    </h3>
 
-)}
+                    :
 
-<h4>Total Price : ₹ {totalPrice}</h4>
+                    <>
 
-</div>
+                        {
 
-)
+                            cart.map(
+
+                                (
+                                    book,
+                                    index
+                                ) => (
+
+                                    <div
+                                        key={index}
+                                        className="card p-3 mb-3"
+                                    >
+
+                                        <div
+                                            className="row"
+                                        >
+
+                                            <div className="col-3">
+
+                                                <img
+                                                    src={book.image}
+                                                    alt=""
+                                                    width="150"
+                                                />
+
+                                            </div>
+
+                                            <div className="col-6">
+
+                                                <h3>
+
+                                                    {book.title}
+
+                                                </h3>
+
+                                                <p>
+
+                                                    {book.author}
+
+                                                </p>
+
+                                                <h2>
+
+                                                    ₹ {book.price}
+
+                                                </h2>
+
+                                            </div>
+
+                                            <div className="col-3">
+
+                                                <button
+
+                                                    className="btn btn-danger"
+
+                                                    onClick={() =>
+                                                        removeBook(index)
+                                                    }
+
+                                                >
+
+                                                    Remove
+
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                )
+
+                            )
+
+                        }
+
+                        <h2>
+
+                            Total :
+                            ₹ {total}
+
+                        </h2>
+
+                        <button
+
+                            className="btn btn-success"
+
+                            onClick={() =>
+                                navigate("/order")
+                            }
+
+                        >
+
+                            Order Now
+
+                        </button>
+
+                    </>
+
+                }
+
+            </div>
+
+        </>
+
+    );
 
 }
 

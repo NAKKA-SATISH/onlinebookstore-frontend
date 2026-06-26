@@ -1,88 +1,256 @@
-import React,{useEffect,useState} from "react";
-import {getBooks,deleteBook} from "../services/bookService";
-import {useNavigate} from "react-router-dom";
-
-function BookList(){
-
-const [books,setBooks]=useState([]);
-const navigate = useNavigate();
-
-useEffect(()=>{
-loadBooks();
-},[]);
-
-const loadBooks=()=>{
-getBooks().then(res=>setBooks(res.data));
+import React, {
+    useEffect,
+    useState
 }
+from "react";
 
-const addToCart = (book) => {
+import {
+    useParams,
+    useNavigate
+}
+from "react-router-dom";
 
-let cart = JSON.parse(localStorage.getItem("cart")) || [];
+import {
+    getBooks
+}
+from "../services/bookService";
 
-cart.push(book);
+import Navbar
+from "../components/Navbar";
 
-localStorage.setItem("cart", JSON.stringify(cart));
+function BookList() {
 
-navigate("/cart");
+    const [books, setBooks] =
+        useState([]);
 
-};
+    const navigate =
+        useNavigate();
 
-return(
+    const {
+        category
+    } =
+    useParams();
 
-<div className="container mt-4">
 
-<h2>Book List</h2>
 
-<table className="table table-bordered">
+    useEffect(() => {
 
-<thead>
-<tr>
-<th>Title</th>
-<th>Author</th>
-<th>Price</th>
-<th>Actions</th>
-</tr>
-</thead>
+        getBooks()
 
-<tbody>
+            .then((res) => {
 
-{books.map(b=>(
+                let allBooks =
+                    res.data;
 
-<tr key={b.id}>
+                if (category) {
 
-<td>{b.title}</td>
-<td>{b.author}</td>
-<td>{b.price}</td>
+                    allBooks =
+                        allBooks.filter(
 
-<td>
+                            (book) =>
 
-<button
-className="btn btn-primary me-2"
-onClick={() => addToCart(b)}
->
-Add To Cart
-</button>
+                                book.category
+                                ?.toLowerCase()
 
-<button
-className="btn btn-danger"
-onClick={()=>deleteBook(b.id).then(loadBooks)}
->
-Delete
-</button>
+                                ===
 
-</td>
+                                category
+                                ?.toLowerCase()
 
-</tr>
+                        );
 
-))}
+                }
 
-</tbody>
+                setBooks(
+                    allBooks
+                );
 
-</table>
+            })
 
-</div>
+            .catch((err) => {
 
-)
+                console.log(
+                    err
+                );
+
+            });
+
+    }, [category]);
+
+
+
+    const addToCart = (book) => {
+
+        const user =
+
+            localStorage.getItem(
+                "currentUser"
+            );
+
+        const key =
+            `cart_${user}`;
+
+        let cart =
+
+            JSON.parse(
+
+                localStorage.getItem(
+                    key
+                )
+
+            ) || [];
+
+        cart.push(
+            book
+        );
+
+        localStorage.setItem(
+
+            key,
+
+            JSON.stringify(
+                cart
+            )
+
+        );
+
+        navigate(
+            "/cart"
+        );
+
+    };
+
+
+
+    return (
+
+        <>
+
+            <Navbar />
+
+            <div className="container mt-5">
+
+                <h1 className="mb-4">
+
+                    {
+
+                        category
+
+                        ?
+
+                        `${category} Books`
+
+                        :
+
+                        "📚 All Books"
+
+                    }
+
+                </h1>
+
+                {
+
+                    books.length === 0
+
+                    ?
+
+                    <h3>
+
+                        No Books Available
+
+                    </h3>
+
+                    :
+
+                    <div className="row">
+
+                        {
+
+                            books.map((b) => (
+
+                                <div
+                                    key={b.id}
+                                    className="col-md-3"
+                                >
+
+                                    <div
+                                        className="card shadow mb-4"
+                                    >
+
+                                        <img
+
+                                            src={b.image}
+
+                                            alt="book"
+
+                                            height="300"
+
+                                            className="card-img-top"
+
+                                        />
+
+                                        <div
+                                            className="card-body text-center"
+                                        >
+
+                                            <h5>
+
+                                                {b.title}
+
+                                            </h5>
+
+                                            <p>
+
+                                                {b.author}
+
+                                            </p>
+
+                                            <p>
+
+                                                {b.category}
+
+                                            </p>
+
+                                            <h4>
+
+                                                ₹ {b.price}
+
+                                            </h4>
+
+                                            <button
+
+                                                className=
+                                                "btn btn-primary btn-sm"
+
+                                                onClick={() =>
+                                                    addToCart(b)
+                                                }
+
+                                            >
+
+                                                Add To Cart
+
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            ))
+
+                        }
+
+                    </div>
+
+                }
+
+            </div>
+
+        </>
+
+    );
 
 }
 
